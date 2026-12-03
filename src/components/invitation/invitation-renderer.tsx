@@ -62,11 +62,17 @@ function SectionShell({
     <section
       id={section.id}
       data-section-id={section.id}
-      onClick={(event) => {
-        if (!onSelect) return;
-        event.stopPropagation();
-        onSelect(section.id);
-      }}
+      // Only the editor (a client component) passes onSelect. Server pages
+      // (template previews, public invitations) must not get a handler, or
+      // React refuses to render them.
+      onClick={
+        onSelect
+          ? (event) => {
+              event.stopPropagation();
+              onSelect(section.id);
+            }
+          : undefined
+      }
       className={cn(
         "relative mx-auto w-full max-w-3xl px-6 py-12",
         onSelect && "cursor-pointer rounded-xl",
@@ -485,7 +491,7 @@ export function InvitationRenderer({
         color: theme.text,
         fontFamily: fontStack(theme.bodyFont),
       }}
-      onClick={() => onSelect?.("")}
+      onClick={onSelect ? () => onSelect("") : undefined}
     >
       {updates?.length ? (
         <div className="mx-auto max-w-3xl px-6 pt-8">
@@ -505,11 +511,14 @@ export function InvitationRenderer({
           <div
             key={section.id}
             data-section-id={section.id}
-            onClick={(event) => {
-              if (!onSelect) return;
-              event.stopPropagation();
-              onSelect(section.id);
-            }}
+            onClick={
+              onSelect
+                ? (event) => {
+                    event.stopPropagation();
+                    onSelect(section.id);
+                  }
+                : undefined
+            }
             className={cn(selectedId === section.id && "ring-2 ring-offset-4")}
           >
             <HeroBlock props={section.props as BlockPropsMap["hero"]} theme={theme} />
